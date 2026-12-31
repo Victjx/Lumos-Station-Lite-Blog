@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teaching two robot arms to sort bricks</title>
+<meta name="claude:search" content="A draft project blog about a two-armed robot that sorts LEGO DUPLO bricks by colour and puts its container back. It has photos, a flowchart, results and four demo videos and the full project documentation.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Source+Serif+4:wght@600&display=swap" rel="stylesheet">
+<style>
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:#222;font:17px/1.75 Inter,system-ui,sans-serif}
+nav{position:sticky;top:env(safe-area-inset-top,0);z-index:2;display:flex;justify-content:center;gap:clamp(12px,3vw,34px);padding:14px 12px;background:#fff;border-bottom:1px solid #eee;white-space:nowrap;overflow-x:auto}
+nav a{color:#666;text-decoration:none;font-size:.9rem}nav a:hover{color:#000}
+main{max-width:680px;margin:auto;padding:72px 22px 96px}
+h1,h2,h3{font-family:'Source Serif 4',Georgia,serif;font-weight:600;line-height:1.2;color:#111}
+h1{font-size:clamp(2rem,6vw,3rem);text-align:center;margin:0 0 16px;letter-spacing:-.02em}
+h2{font-size:1.75rem;margin:80px 0 16px}h3{font-size:1.2rem;margin:36px 0 8px}h2,h3,details{scroll-margin-top:70px}
+.by{text-align:center;color:#888;font-size:.9rem;margin-bottom:40px}
+a{color:#1a56b0}
+figure{margin:40px 0}img,video{width:100%;display:block;border-radius:10px}
+@media(min-width:1100px){figure{margin-left:-100px;margin-right:-100px}}
+figcaption{color:#888;font-size:.85rem;text-align:center;margin-top:12px}
+.t{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.92rem;margin:12px 0}
+th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid #eee;vertical-align:top}th{border-bottom:1px solid #222}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin:28px 0}
+.cards a{border:1px solid #e5e5e5;border-radius:10px;padding:14px 16px;text-decoration:none;color:#111;font-size:.95rem}
+.cards a:hover{border-color:#111}
+details{border-top:1px solid #eee;font-size:.95rem}summary{font:600 1.15rem 'Source Serif 4',Georgia,serif;padding:18px 0;cursor:pointer}
+pre{background:#f6f6f6;padding:14px;border-radius:8px;overflow-x:auto}code{font-size:.87em;background:#f6f6f6;border-radius:4px;padding:1px 4px;overflow-wrap:anywhere}
+.track{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.track>*{flex:0 0 100%;min-width:0;scroll-snap-align:start;margin:0}
+.videos video{aspect-ratio:16/9;background:#000}
+@media(min-width:1100px){.videos{margin:0 -100px}}
+.steps .track>*{flex-basis:200px;box-sizing:border-box;border:1px solid #e5e5e5;border-radius:12px;padding:16px}
+.step small,.step span{color:#888;font-size:.8rem}.step p{margin:8px 0 14px;font-size:.95rem;line-height:1.45}
+.arrows{display:flex;gap:8px;justify-content:flex-end;margin:12px 0 32px}
+.arrows button{width:36px;height:36px;border-radius:50%;border:1px solid #ddd;background:#fff;color:#111;cursor:pointer}.arrows button:hover{border-color:#111}
+aside{position:fixed;left:18px;top:50%;transform:translateY(-50%);z-index:3;display:none}
+aside a{display:flex;align-items:center;gap:10px;height:22px;text-decoration:none;color:#111;font-size:.8rem}
+aside a::before{content:"";width:18px;height:3px;border-radius:2px;background:#d5d5d5;transition:.2s}
+aside span{opacity:0;transition:.2s;white-space:nowrap;background:#fff;padding:0 4px}
+aside a.on::before{width:32px;background:#111}aside:hover span,aside a:focus-visible span{opacity:1}
+@media(min-width:700px){aside{display:block;left:10px}nav{display:none}main{padding-left:64px;padding-right:64px}aside:hover{background:#fff;padding:8px 10px 8px 0;border-radius:8px;box-shadow:0 4px 20px #0002}aside span{pointer-events:none}}
+section{border-top:1px solid #eee;margin-top:48px;scroll-margin-top:30px}section h2{margin:32px 0 16px}
+aside a.sub::before{width:10px}aside a.sub.on::before{width:24px}
+pre{position:relative;white-space:pre-wrap;word-break:break-word;padding-right:76px}pre code{padding:0;background:none}
+.copy{font:600 .72rem Inter,system-ui,sans-serif;border:1px solid #ddd;background:#fff;color:#111;border-radius:6px;padding:2px 9px;cursor:pointer;margin-left:6px;vertical-align:middle;white-space:nowrap}.copy:hover{border-color:#111}
+pre .copy{position:absolute;top:10px;right:10px;margin:0}
+</style></head><body>
+<aside aria-label="Sections"><a href="#overview"><span>Overview</span></a><a href="#demos"><span>Demos</span></a><a href="#uses"><span>Why it matters</span></a><a href="#how"><span>How it works</span></a><a href="#engineering"><span>Engineering</span></a><a href="#results"><span>Results</span></a><a href="#guide"><span>Full guide</span></a><a class="sub" href="#g-overview"><span>Overview</span></a><a class="sub" href="#g-how-it-works"><span>How it works</span></a><a class="sub" href="#g-data-and-training"><span>Data and training</span></a><a class="sub" href="#g-safety"><span>Safety</span></a><a class="sub" href="#g-setup"><span>Setup</span></a><a class="sub" href="#g-the-robot-itself"><span>The robot itself</span></a><a class="sub" href="#g-how-to-run-it"><span>How to run it</span></a><a class="sub" href="#g-troubleshooting"><span>Troubleshooting</span></a><a class="sub" href="#g-handover"><span>Handover</span></a></aside><nav><a href="#overview">Overview</a><a href="#demos">Demos</a><a href="#how">How it works</a><a href="#results">Results</a><a href="#guide">Full guide</a></nav><main id="overview">
+<h1>Teaching two robot arms to sort bricks</h1>
+<p class="by">Victor Tang, with Kang Yi Jun, guided by Han Xinyu · Draft, December 2026</p>
+<figure><img src="robot.png" alt="Two robot arms over red boxes and coloured bricks"><figcaption>Figure 1. Our robot at the sorting table.</figcaption></figure>
+<p>Our robot looks at a table, picks up LEGO DUPLO bricks with its two arms and sorts them by colour into three boxes. If someone moves the box container while it works, the robot puts it back and carries on.</p>
+<h2 id="demos">Demos</h2>
+<p>Swipe sideways, or use the arrows.</p>
+<div class="slider videos"><div class="track" tabindex="0" aria-label="Demo videos"><figure><video controls playsinline preload="metadata" src="pick.mp4"></video><figcaption><b>Pick and place</b><br>A demo run, then replacing and priority (about five and a half minutes).</figcaption></figure><figure><video controls playsinline preload="metadata" src="recovery.mp4"></video><figcaption><b>Container recovery</b><br>The robot puts a moved container back and carries on sorting (played at 2.5x).</figcaption></figure><figure><video controls playsinline preload="metadata" src="simulation.mp4"></video><figcaption><b>Simulation in MuJoCo</b><br>The simulated robot building the zebra in MuJoCo.</figcaption></figure><figure><video controls playsinline preload="metadata" src="abc.mp4"></video><figcaption><b>ABC pipeline checkpoint</b><br>A model checkpoint run through the ABC pipeline in simulation. Two arms put a bottle into a cup.</figcaption></figure></div><div class="arrows"><button type="button" aria-label="Previous">&#8592;</button><button type="button" aria-label="Next">&#8594;</button></div></div>
+
+<h2 id="uses">Why it matters</h2>
+<p>We wanted a robot that learns a task from recordings, so that people do not have to hardcode every movement. The AI model that turns camera pictures into arm movements is called a vision-language-action model. Ours is SmolVLA.</p>
+<p>Hardcoded robots follow fixed positions, so a small change in the scene can stop them. A robot that looks before it moves can cope with a brick in a new place or a box that has been pushed. We hope this idea can one day help in industry, and maybe in medical work. So far we have only tested it on toy bricks in our lab.</p>
+<h2 id="how">How it works</h2>
+<p>The robot does not run on AI alone. Code finds the bricks, aims the arm and checks the result. The AI model decides when to close the gripper and where to let go. The models run on a cloud GPU, which sends movements back to the robot.</p>
+<h3>One pick, step by step</h3>
+<div class="slider steps"><div class="track" tabindex="0" aria-label="Steps of one pick"><div class="step"><small>Step 1</small><p>Find the brick, its colour, position and angle</p><span>Code, with the head camera</span></div><div class="step"><small>Step 2</small><p>Move above it, line up and go down</p><span>Code, with the wrist camera</span></div><div class="step"><small>Step 3</small><p>Check that no other brick is in the way</p><span>Code</span></div><div class="step"><small>Step 4</small><p>Decide when to close the gripper</p><span>AI model, with code as a backup</span></div><div class="step"><small>Step 5</small><p>Lift and check that the brick is held</p><span>Code</span></div><div class="step"><small>Step 6</small><p>Carry it to the box</p><span>Mostly the AI model when sorting into the boxes</span></div><div class="step"><small>Step 7</small><p>Let go</p><span>AI model</span></div><div class="step"><small>Step 8</small><p>Check that the brick was placed</p><span>Code</span></div></div><div class="arrows"><button type="button" aria-label="Previous">&#8592;</button><button type="button" aria-label="Next">&#8594;</button></div></div>
+
+<h3>When something goes wrong</h3>
+<ul><li>If the brick moved, the wrist camera follows it. If it went too far, the head camera looks again.</li>
+<li>If the gripper closed on nothing, it opens, goes up and tries again.</li>
+<li>If another brick is in the way, the arm turns its grip or picks that brick first.</li>
+<li>If the container moved, the arms put it back on its mark.</li></ul>
+<h2>When the container moves</h2>
+<figure><img src="recovery.png" alt="Flowchart of sorting and container recovery"><figcaption>Figure 2. How the robot switches between sorting and putting the container back.</figcaption></figure>
+<h2>Running it</h2>
+<p>We control the robot from a web dashboard, where we choose what to sort and can watch each step.</p>
+<figure><img src="dashboard.png" alt="Sorting dashboard with a table map and controls"><figcaption>Figure 3. The sorting dashboard.</figcaption></figure>
+<h2 id="engineering">Engineering details</h2>
+<p>The robot is a Station-Lite with two arms of six joints each, a head camera and a camera on each wrist. The models run on an NVIDIA L4 GPU on Google Cloud.</p>
+<h3>Teaching a new skill</h3>
+<p>A person does the task while wearing a VR headset, and the robot records it. We check every recording, because a frozen camera or a missing gripper command can still be saved as if nothing was wrong. The quality of the recordings matters more than the number. We then train the model on the cloud GPU.</p>
+<h3>Our five models</h3>
+<div class="t"><table><tr><th>Model job</th><th>Recordings</th><th>Training steps</th></tr><tr><td>Cork pad, right arm</td><td>99</td><td>10,000</td></tr><tr><td>Cork pad, left arm</td><td>64</td><td>10,000</td></tr><tr><td>Three boxes, right arm</td><td>90</td><td>45,000</td></tr><tr><td>Three boxes, left arm</td><td>90</td><td>45,000</td></tr><tr><td>Put the container back, both arms</td><td>17</td><td>20,000</td></tr></table></div>
+<h2>Starting in simulation</h2>
+<p>Before the real robot, we practised in a simulator, where a robot builds a LEGO zebra from three bricks. A behaviour tree decides the next step and a second program moves the arms. They talk over ROS 2. If a step fails, the robot tries again, waits for a new brick position, or asks a person.</p>
+<figure><img src="sim.png" alt="Simulated robot with three bricks"><figcaption>Figure 4. The simulated robot in MuJoCo.</figcaption></figure>
+<h2 id="results">Results so far</h2>
+<table><tr><th>Test</th><th>Result</th></tr>
+<tr><td>Sorting with both arms</td><td>4 of 4 bricks on the first try, in 134 s</td></tr>
+<tr><td>Left arm, sorting by colour</td><td>18 of 19 bricks in the correct box</td></tr>
+<tr><td>Putting a moved container back</td><td>1 to 6 mm from its mark in most runs</td></tr><tr><td>Time for each brick</td><td>About 33 s</td></tr>
+<tr><td>Finding bricks with the head camera</td><td>176 of 183 recordings and 104 of 116 photos</td></tr>
+<tr><td>Simulation, full zebra</td><td>5 of 5 demos</td></tr></table>
+<p>These are small tests. They show that the system works, but not yet how reliable it is over many runs.</p>
+<h2 id="guide">Full documentation</h2>
+<p>Everything needed to run and continue the project. Words in angle brackets, such as <code>&lt;VM_IP&gt;</code>, stand for private values.</p>
+<section id="g-overview"><h2>Overview</h2>
+<p>The robot looks at a table, picks up LEGO DUPLO bricks with its two arms and sorts them by colour into three boxes. If someone moves the box container while it works, the robot puts it back and carries on.</p>
+<p>The goal is a robot that learns a task from recordings, so that people do not have to hardcode every movement. The AI model that turns camera pictures into arm movements is called a VLA (vision-language-action model). Ours is SmolVLA.</p>
+<p>The robot does not run on AI alone. Code finds the bricks, aims the arm and checks the result. The AI model decides when to close the gripper and where to let go.</p>
+<h3>The three stages of the project</h3>
+<ol><li><strong>Simulation (September to October).</strong> A simulated robot builds a LEGO zebra from three bricks. Victor’s behaviour tree decides the next step, and Yi Jun’s program moves the arms.</li><li><strong>First tests on the real robot (October to November).</strong> The team set up the Station-Lite, recorded demonstrations with a VR headset and ran Mr Han’s block-sorting model from a cloud GPU.</li><li><strong>Brick sorting (November to December).</strong> Both arms sort DUPLO bricks from one web dashboard, with recovery when something is moved.</li></ol>
+<h3>What works now</h3>
+<div class="t"><table><tr><th>What was tested</th><th>Result</th><th>Date</th></tr><tr><td>Sorting with both arms into the container</td><td>4 of 4 bricks on the first try, in 134 s</td><td>28 Dec</td></tr><tr><td>Time for each brick</td><td>About 33 s</td><td>28 Dec</td></tr><tr><td>Left arm, sorting by colour</td><td>18 of 19 bricks in the correct box</td><td>4 Dec</td></tr><tr><td>Putting a moved container back</td><td>1 to 6 mm from its mark in most runs</td><td>21 to 28 Dec</td></tr><tr><td>Finding bricks with the head camera</td><td>176 of 183 recordings and 104 of 116 photos</td><td>27 Nov</td></tr><tr><td>Simulation, full zebra</td><td>5 of 5 demos</td><td>5 Oct</td></tr></table></div>
+<p>These are small tests, so they show that the system works but not how reliable it is over many runs.</p>
+<h3>Who did what</h3>
+<ul><li><strong>Han Xinyu (Mr Han):</strong> guided the project, and wrote the original SmolVLA code, model and dashboard that the sorting is built on.</li><li><strong>Victor Tang:</strong> behaviour tree, recovery and Gemma planner in simulation; recording and checking data; testing models; dashboard features and fixes; planning of the cloud move and container recovery.</li><li><strong>Kang Yi Jun:</strong> simulated robot, brick recognition, the pick and container code, model training and the cloud server.</li></ul>
+</section>
+<section id="g-how-it-works"><h2>How it works</h2>
+<p>The robot PC runs the sorting. It sends camera pictures and joint positions to the cloud, gets back a set of movements, checks them and then moves the arms.</p>
+<p>An earlier set-up used Modal instead, with a Windows laptop passing messages between the cloud and an offline robot (the two-hop bridge). The sorting system now calls the Google Cloud VM directly from the robot. The older route is still described in the <a href="https://github.com/aiorbits/station-lite-LeRobot-v070-SmolVLA-RTC/blob/yj-patch-1/docs/MODAL_RUNBOOK_AND_TROUBLESHOOTING.md">cloud GPU runbook</a>.</p>
+<h3>One pick, step by step</h3>
+<div class="t"><table><tr><th>Step</th><th>Done by</th></tr><tr><td>Find the brick, its colour, cell and angle</td><td>Code, with the head camera</td></tr><tr><td>Move above the brick, line up and go down</td><td>Code, with the wrist camera</td></tr><tr><td>Check that no other brick is in the way of the fingers</td><td>Code</td></tr><tr><td>Decide when to close the gripper</td><td>AI model. Code closes it if the model has not done so after two sets of movements</td></tr><tr><td>Lift and check that the brick is held</td><td>Code</td></tr><tr><td>Carry the brick</td><td>Code</td></tr><tr><td>Let go</td><td>AI model. If the container has moved, code makes the last move to the box</td></tr><tr><td>Check that the brick was placed</td><td>Code</td></tr></table></div>
+<p>This table follows the cork pad mode, where the model controls about 25 to 30% of the movement. In container mode, the model also does the carrying. Its share was 41 to 50% on 8 December.</p>
+<h3>When something goes wrong</h3>
+<ul><li><strong>The brick moved:</strong> the wrist camera follows it. If it is too far, the arm goes up and the head camera looks again.</li><li><strong>The gripper closed on nothing:</strong> it opens, goes up and tries again.</li><li><strong>A neighbour is in the way:</strong> the arm turns its grip for square bricks, or picks the neighbour first.</li><li><strong>The container moved:</strong> the brick is dropped where the box is now. Then the arms put the box back on its mark.</li></ul>
+<h3>Main code files</h3>
+<p>The sorting code is in <a href="https://github.com/aiorbits/station-lite-LeRobot-v070-SmolVLA-RTC/tree/yj-patch-1/duplo/tools">duplo/tools</a>. It imports Mr Han’s code in <code>src/</code> and does not change it.</p>
+<div class="t"><table><tr><th>File</th><th>What it does</th></tr><tr><td><code>duplo_panel.py</code></td><td>Starts the dashboard and the session</td></tr><tr><td><code>duplo_bridge.py</code></td><td>Connects recognition, picking, the map and retries to Mr Han’s dashboard</td></tr><tr><td><code>duplo_client.py</code></td><td>Does one pick</td></tr><tr><td><code>duplo_recognize.py</code></td><td>Finds bricks in the head camera picture</td></tr><tr><td><code>duplo_aim.py</code></td><td>Aims with the wrist camera and checks the finger path</td></tr><tr><td><code>duplo_container.py</code></td><td>Checks whether the container is on its mark</td></tr><tr><td><code>duplo_container_hybrid.py</code></td><td>Puts the container back with both arms</td></tr><tr><td><code>duplo_dashboard.html</code></td><td>The dashboard page</td></tr></table></div>
+<p>The full list of switches and offline tests is in the <a href="https://github.com/aiorbits/station-lite-LeRobot-v070-SmolVLA-RTC/blob/yj-patch-1/duplo/README.md">DUPLO README</a>.</p>
+<h3>The simulation</h3>
+<p>Two programs talk over ROS 2. Victor’s behaviour tree (C++) decides what to do, and Yi Jun’s bridge (Python) moves the simulated arms.</p>
+<div class="t"><table><tr><th>ROS 2 topic</th><th>Direction</th><th>Carries</th></tr><tr><td><code>/zebra/skill_commands</code></td><td>Tree to bridge</td><td>The next step, such as pick or place</td></tr><tr><td><code>/zebra/skill_status</code></td><td>Bridge to tree</td><td>SUCCEEDED or FAILED</td></tr><tr><td><code>/zebra/perception_updates</code></td><td>Bridge to tree</td><td>Where each brick is</td></tr></table></div>
+<p>When a step fails, the recovery manager chooses one of three actions:</p>
+<ul><li><strong>RETRY:</strong> try the pick again, up to three times.</li><li><strong>RELOCATE:</strong> wait for a new position, up to two times.</li><li><strong>ESCALATE:</strong> stop trying and ask a person.</li></ul>
+<p>The tree is in <code>zebra_tree.xml</code>, the parts list in <code>bom.json</code>, and the rules in <code>recovery_manager.cpp</code>. All are in the <a href="https://github.com/yijunthecoder/mujoco-robot/tree/Victor/build_a_zebra">build_a_zebra folder</a>.</p>
+</section>
+<section id="g-data-and-training"><h2>Data and training</h2>
+<p>A new skill starts with recordings of a person doing the task. The quality of these recordings matters more than the number.</p>
+<h3>Record</h3>
+<ol><li>Stop the dashboard, because only one program may hold the arms.</li><li>On the robot, open a session with <code>tmux new -A -s rec</code>. If the cameras are off, start them with <code>cd ~/lumosteleop &amp;&amp; ./lumosteleop image-server</code>.</li><li>In a second tmux window, run <code>cd ~/lumosteleop &amp;&amp; ./lumosteleop collect &lt;task number&gt;</code>.</li><li>In the headset browser, open <code>https://&lt;ROBOT_IP&gt;:8012/?ws=wss://&lt;ROBOT_IP&gt;:8012</code> and choose Enter VR.</li><li>Check every recording straight after it is saved:</li></ol>
+<pre><code>~/miniforge3/envs/lumosteleop/bin/python ~/replay_work/6_tools/episode_tools.py check</code></pre>
+<p>Connecting the headset:</p>
+<ul><li>Open the page only after <code>collect</code> is running, and close it on every other computer. The robot accepts one headset page at a time.</li><li>After each controller restart, first open <code>https://&lt;ROBOT_IP&gt;:8012</code> and accept the certificate warning. Then type the full address from step 4.</li><li>Type <code>h</code> to switch the arms on, then press the right A button to start following. Right B starts and stops a recording.</li><li>Before the first recording, press the trigger and check that the real gripper closes.</li></ul>
+<p>Task numbers are in <code>~/lumosteleop/configs/tasks.yml</code>. That file also holds vendor tokens, so never commit it.</p>
+<h3>Check</h3>
+<ul><li>A frozen camera or a missing gripper command can still be reported as saved. In October, 14 recordings had no gripper command.</li><li>The gripper reading alone does not prove that a brick was picked up. Look at the wrist camera to see the lift.</li><li>Mark each recording KEEP, REVIEW or EXCLUDE. Never delete the originals.</li><li>Keep the test recordings separate from the training ones.</li></ul>
+<h3>Train</h3>
+<p>Training runs on the cloud GPU, inside tmux. The steps are: upload the recordings, convert them to a LeRobot dataset, do a dry run, train, then back up the model. The exact commands for each model are in the <code>TRAIN_</code> files in <a href="https://github.com/aiorbits/station-lite-LeRobot-v070-SmolVLA-RTC/tree/yj-patch-1/duplo/docs">duplo/docs</a>.</p>
+<h3>The five trained models</h3>
+<div class="t"><table><tr><th>Model</th><th>What it does</th><th>Recordings</th><th>Steps</th><th>Port</th></tr><tr><td><code>duplo_right7_10k</code></td><td>Cork pad, right arm</td><td>99</td><td>10,000</td><td>8011</td></tr><tr><td><code>duplo_left_10k</code></td><td>Cork pad, left arm</td><td>64</td><td>10,000</td><td>8012</td></tr><tr><td><code>right3_45k</code></td><td>Three boxes, right arm</td><td>90 (from Victor’s journal)</td><td>45,000</td><td>8013</td></tr><tr><td><code>left3_45k</code></td><td>Three boxes, left arm</td><td>90</td><td>45,000</td><td>8014</td></tr><tr><td><code>container_dual_20k</code></td><td>Puts the container back, both arms</td><td>17</td><td>20,000</td><td>8015</td></tr></table></div>
+<p>The model files are in the <a href="https://github.com/aiorbits/station-lite-LeRobot-v070-SmolVLA-RTC/tree/yj-patch-1/models">models folder</a> and need Git LFS. The recordings are not on GitHub.</p>
+</section>
+<section id="g-safety"><h2>Safety</h2>
+<p>Read this before the arms move.</p>
+<ul><li>Keep one hand near the emergency stop whenever a program controls the arms.</li><li>Only one program may hold the arms at a time. Stop the dashboard before recording or running a pick by itself.</li><li>The arms can lose their holding force when a program exits. For the older single-block program, support the arm before you press Enter or Ctrl+C at a hold pause.</li><li>When the dashboard says the container is being shifted, keep your hands away until both arms are back Home.</li><li>Slide the container by 10 cm at most, towards the side of the arm that is picking.</li><li>Arms blinking red mean a fault. Follow the steps in Troubleshooting.</li></ul>
+<p>Use two people whenever the arms are switched on: one at the computer or headset, one watching with a hand near the red emergency stop. Ctrl+C does not stop a movement at once. The arms cannot sense obstacles, and the software safety checks in the vendor’s settings are switched off, so do not rely on them. Each arm may carry at most 1.5 kg, and both together 3 kg.</p>
+</section>
+<section id="g-setup"><h2>Setup</h2>
+<p>The sorting system uses three machines, and all three must be ready before you start.</p>
+<div class="t"><table><tr><th>Machine</th><th>What it does</th><th>What it needs</th></tr><tr><td>Robot PC</td><td>Runs the arms, cameras and dashboard</td><td>Conda environment <code>lumosteleop</code>, Mr Han’s code in <code>~/smolvla</code>, the StarTouch SDK</td></tr><tr><td>Cloud GPU (VM)</td><td>Runs the AI models</td><td>Google Cloud <code>g2-standard-8</code> with one NVIDIA L4, 100 GB disk, conda environment <code>smolvla</code> with Python 3.12 and LeRobot 0.7.0</td></tr><tr><td>Windows laptop</td><td>Copies the code, opens the dashboard in a browser</td><td>PowerShell, Python, SSH access to the robot, a cable to the robot’s router</td></tr></table></div>
+<h3>First-time setup</h3>
+<ol><li><strong>Get the code.</strong> Install Git LFS first, or the model files arrive as small placeholder files.</li></ol>
+<pre><code>git lfs install
+git clone -b yj-patch-1 https://github.com/aiorbits/station-lite-LeRobot-v070-SmolVLA-RTC.git</code></pre>
+<ol start="2"><li><strong>Set up the cloud GPU.</strong> Follow the <a href="https://github.com/aiorbits/station-lite-LeRobot-v070-SmolVLA-RTC/blob/yj-patch-1/docs/GOOGLE_CLOUD_SETUP.md">Google Cloud setup guide</a>. It covers the VM, the software, the fixed address and the firewall.</li><li><strong>Open the ports.</strong> The guide opens port 8011 only. The sorting system needs 8011 to 8015, for the robot’s network only, because the model servers have no password.</li><li><strong>Unpack the models on the VM.</strong> Run <code>tar -xf &lt;file&gt;.tar -C ~/smolvla/outputs</code> for each of the five files.</li><li><strong>Copy the start script to the VM.</strong> Put <code>duplo/scripts/start_models.sh</code> in the VM’s home folder. The two server programs listed under Handover must go there too.</li><li><strong>Fill in the private values.</strong> Replace <code>&lt;ROBOT_IP&gt;</code> in <code>duplo.ps1</code>, and <code>&lt;VM_IP&gt;</code> and <code>&lt;VM_USER&gt;</code> in <code>start_duplo.sh</code>.</li><li><strong>Fix the laptop folder.</strong> <code>duplo.ps1</code> expects the code in <code>C:/intern/Lego Sorting</code>. Change <code>$Root</code> near the top if yours is somewhere else.</li></ol>
+<h3>Table and bricks</h3>
+<ul><li>Use red 2x2 and red plate, yellow 2x2 and 2x4, and teal 2x2, 2x4 and 1x2 bricks.</li><li>Place bricks upright or upside down, not on their side. Keep them near the middle of a grid cell.</li><li>The left arm picks from L1 to L9 and M1 to M3. The right arm picks from R1 to R9.</li><li>Seen on the dashboard, the boxes are red on the left, yellow in the middle and teal on the right.</li></ul>
+</section>
+<section id="g-the-robot-itself"><h2>The robot itself</h2>
+<p>The Station-Lite has two 6-joint arms with two-finger grippers, three cameras and its own controller running Ubuntu.</p>
+<div class="t"><table><tr><th>Item</th><th>Value</th></tr><tr><td>Arm reach</td><td>657 mm</td></tr><tr><td>Gripper opening</td><td>Up to about 80 mm</td></tr><tr><td>Cameras</td><td>Head, left wrist and right wrist, 640 x 480 pictures</td></tr><tr><td>Arm connections</td><td>Left arm on <code>can0</code>, right arm on <code>can1</code></td></tr><tr><td>Teleoperation folder</td><td><code>~/lumosteleop</code></td></tr><tr><td>SDK</td><td>StarTouch 0.1.9 in <code>~/startouch_sdk</code></td></tr></table></div>
+<h3>Power on</h3>
+<ol><li>Check that the left arm is plugged into CAN0, the right arm into CAN1, and each arm’s TX wire is firmly in its base.</li><li>Switch on the controller. Every arm light flashes green once, then stays red. This is normal.</li><li>Wait about a minute, then connect with <code>ssh lumos@&lt;ROBOT_IP&gt;</code>.</li></ol>
+<div class="t"><table><tr><th>Arm light</th><th>Meaning</th></tr><tr><td>Solid red</td><td>Powered, motors off</td></tr><tr><td>Solid green</td><td>Motors on</td></tr><tr><td>Flashing red</td><td>Fault. See Troubleshooting</td></tr></table></div>
+<h3>Shut down</h3>
+<ol><li>Stop recording if needed, send the arms Home and wait until they are still.</li><li>Have someone support both arms, then press Ctrl+C in each program.</li><li>Run <code>sudo shutdown now</code>, wait 30 seconds, then switch off the controller.</li></ol>
+<p>Do not use <code>pkill</code> on a program that is controlling the arms. It can leave them switched on with no program, which causes a fault.</p>
+</section>
+<section id="g-how-to-run-it"><h2>How to run it</h2>
+<p>Start the cloud models first, then one command on the laptop starts the rest. These are the commands from the version tested on the robot on 28 December.</p>
+<h3>Brick sorting on the real robot</h3>
+<ol><li><strong>Start the VM.</strong> In the Google Cloud page, start <code>vla-instance</code> and wait about 2 minutes. Open its SSH window.</li><li><strong>Start the five models on the VM:</strong></li></ol>
+<pre><code>DUPLO_SHIFT=1 DUPLO_CALM=boxright,boxleft bash ~/start_models.sh all</code></pre>
+<ol start="3"><li><strong>Check the two-arm model on the VM.</strong> The reply must include <code>container_dual_20k</code>:</li></ol>
+<pre><code>curl -s http://127.0.0.1:8015/health</code></pre>
+<ol start="4"><li><strong>Check the area.</strong> Clear people and loose items away from the arms, and find the emergency stop.</li><li><strong>Start the robot from the laptop, in PowerShell:</strong></li></ol>
+<pre><code>&amp; &quot;C:\intern\Lego Sorting\scripts\duplo.ps1&quot; go -MapRec -FastJoin -TurnGrip -PlanAhead -ArmFirst -QuickEmpty</code></pre>
+<ol start="6"><li><strong>Answer the questions in the robot window.</strong> It asks for the password, whether to stop an old program, and whether the arms can go Home.</li><li><strong>Compare the code ids.</strong> The laptop and the robot window must show the same id. If they differ, the robot is running old code.</li><li><strong>Open the dashboard</strong> at <code>http://127.0.0.1:8096</code>. Click Start session, choose Container mode, choose Clear the table, then click Start.</li></ol>
+<p>Keep the dashboard tab in front. The robot pauses if the page stops responding for 60 seconds.</p>
+<h3>Stop</h3>
+<ol><li>Press Ctrl+C in the robot window. The arm finishes its brick and both arms go Home.</li><li>Copy the logs with <code>&amp; &quot;C:\intern\Lego Sorting\scripts\duplo.ps1&quot; logs</code>. It copies the newest run only, so do this after every run.</li><li>Stop the VM in the Google Cloud page. It costs money for as long as it runs.</li></ol>
+<h3>Simulation</h3>
+<p>This needs Ubuntu 22.04 (or WSL2), ROS 2 Humble and MuJoCo. Setup steps are in the <a href="https://github.com/yijunthecoder/mujoco-robot/blob/Victor/build_a_zebra/README.md">behaviour tree README</a> and the <a href="https://github.com/yijunthecoder/mujoco-robot/blob/yj/README.md">simulation README</a>. From the <code>yj</code> branch folder:</p>
+<pre><code>bash scripts/run_zebra.sh --demo 3        # watch one demo, 1 to 5
+bash scripts/run_zebra.sh --vla --demo 1  # Gemma chooses the steps
+bash scripts/check_demos.sh               # check all five after a change</code></pre>
+<p>A good run ends with <code>3 placed, 0 escalated</code>. The Gemma version needs your own Google AI Studio key in <code>apikeys.py</code>. Never commit that file.</p>
+</section>
+<section id="g-troubleshooting"><h2>Troubleshooting</h2>
+<p>Most start-up problems come from a stopped VM or an old program that still holds the arms.</p>
+<h3>Arms blinking red</h3>
+<ol><li>Support both arms, keep the emergency stop in reach, and stop every program with Ctrl+C.</li><li>On the robot, run <code>sudo shutdown now</code> and wait about 30 seconds.</li><li>Switch the controller off. Wait at least 10 seconds after the lights go out, then switch it on.</li><li>A green flash and then solid red means the fault is cleared. If it still blinks, stop and contact the vendor.</li></ol>
+<h3>Brick sorting</h3>
+<div class="t"><table><tr><th>What you see</th><th>What to do</th></tr><tr><td><code>/health</code> does not answer</td><td>Check that the VM is running. Then check that the firewall still allows the robot network’s public address, which can change.</td></tr><tr><td>Models do not start and <code>nvidia-smi</code> fails</td><td>The VM started a kernel without the NVIDIA driver. Check that <code>uname -r</code> shows 6.8.0-1074-gcp. Do not run <code>apt upgrade</code> on the VM.</td></tr><tr><td><code>Address already in use</code> on 8096</td><td>An old dashboard is running. Find it with <code>pgrep -af duplo_panel</code> and stop it with <code>kill -INT &lt;pid&gt;</code>.</td></tr><tr><td>Many <code>INVALID PARAM DATA</code> messages</td><td>Two programs are using the arms. Stop one.</td></tr><tr><td>Pauses with <code>controller_disconnect_timeout</code></td><td>Bring the browser tab to the front and click Claim control.</td></tr><tr><td>Code ids are different</td><td>Run the <code>duplo.ps1 go</code> command again so that the new code is copied.</td></tr><tr><td>A camera picture is frozen or blank</td><td>Restart the image server.</td></tr><tr><td>A brick is skipped</td><td>Another brick is in the way of the fingers. Move them apart, or let the robot take the neighbour first.</td></tr><tr><td>Two small bricks of one colour are seen as one 2x4</td><td>Separate them. This is a known limit.</td></tr><tr><td>“Needs your hands” on the dashboard</td><td>The arms could not put the container back. Move it to its mark by hand once the arms are still.</td></tr><tr><td>Programs stop when SSH drops</td><td>Run them inside <code>tmux</code>, and connect the laptop to the robot’s router by cable.</td></tr></table></div>
+<h3>Arms, cameras and headset</h3>
+<div class="t"><table><tr><th>What you see</th><th>What to do</th></tr><tr><td>One arm does not respond (<code>feedback_id=0</code>)</td><td>Switch off, then re-seat that arm’s cable at both ends and its TX wire.</td></tr><tr><td>Recordings are saved but the picture never changes</td><td>The image server is serving an old picture. Stop the recording program, then restart the image server and make a short test recording.</td></tr><tr><td><code>Address already in use</code>, or the cameras are busy</td><td>An image server is already running. Use it, or stop it before starting another.</td></tr><tr><td>Headset page shows but the robot does not connect</td><td>Check that the address includes <code>?ws=wss://</code>, accept the certificate again and close other open pages.</td></tr><tr><td>Connected but the arms do not follow</td><td>Check the lights, press right A again, and hold the controllers so hand tracking is not used.</td></tr><tr><td>The controller needs a fresh system</td><td>Reflash it with the vendor image. This erases it, so copy your files off first. The steps are in the flashing runbook in the team folder.</td></tr></table></div>
+<h3>Simulation</h3>
+<div class="t"><table><tr><th>What you see</th><th>What to do</th></tr><tr><td>The two programs do not see each other</td><td>Set <code>ROS_DOMAIN_ID=42</code> and <code>RMW_IMPLEMENTATION=rmw_cyclonedds_cpp</code> in both terminals.</td></tr><tr><td>Two laptops cannot connect on school Wi-Fi</td><td>The network blocks it. Run both programs on one laptop.</td></tr><tr><td>The MuJoCo window is black</td><td>Run <code>export LIBGL_ALWAYS_SOFTWARE=1</code>.</td></tr><tr><td><code>Package &#x27;build_a_zebra&#x27; not found</code></td><td>Run <code>source install/setup.bash</code> in the workspace.</td></tr></table></div>
+</section>
+<section id="g-handover"><h2>Handover</h2>
+<p>The sorting works on the robot, but a new person cannot rebuild it from GitHub alone yet, because two server programs are missing there.</p>
+<h3>Do before handing over</h3>
+<ul><li>Add <code>duplo_server_calm.py</code> and <code>duplo_server_dual.py</code> to GitHub. <code>start_models.sh</code> needs both on the VM, and neither is on the <code>yj-patch-1</code> branch.</li><li>Pass on the private values in person: robot address and password, VM address and user name, Google Cloud project access.</li><li>Decide who pays for and owns the Google Cloud project after the internship.</li><li>Say where the recordings and logs are kept, since they are not on GitHub.</li><li>Ask someone new to follow Setup and How to run it, with a team member beside the emergency stop. Fix every step where they get stuck.</li></ul>
+<h3>Work still open</h3>
+<ul><li>Test every table position (L1 to L9, M1 to M3, R1 to R9) with every brick type.</li><li>Find a safe way to test the container being moved while both arms come over it. This has only been tested on a laptop.</li><li>Upload the newest <code>start_models.sh</code> to the VM.</li><li>Run larger tests. The current results come from small numbers of bricks.</li></ul>
+<h3>To confirm with the team</h3>
+<ul><li>Victor and Yi Jun: is Google Cloud directly from the robot the only route in use now? Victor’s report describes the laptop bridge.</li><li>Yi Jun: are firewall ports 8011 to 8015 all open for the robot network?</li><li>Yi Jun: is it fine to share this document outside the team? Much of the sorting section describes Yi Jun’s code.</li><li>Mr Han: who takes over the robot and the code?</li><li>Victor: add anything done after 28 December.</li></ul>
+<h3>Working rules</h3>
+<ul><li>Import Mr Han’s files, and do not edit them.</li><li>Make one change at a time, and test it on the robot before the next.</li><li>Put every new helper behind a switch, so that the old behaviour is easy to get back.</li><li>Keep passwords, addresses and keys out of GitHub.</li></ul>
+<h3>Links</h3>
+<ul><li><a href="https://github.com/aiorbits/station-lite-LeRobot-v070-SmolVLA-RTC/tree/yj-patch-1">Sorting code, branch yj-patch-1</a></li><li><a href="https://github.com/aiorbits/station-lite-LeRobot-v070-SmolVLA-RTC/blob/yj-patch-1/duplo/docs/RUN_COMMANDS.md">Daily run commands</a></li><li><a href="https://github.com/aiorbits/station-lite-LeRobot-v070-SmolVLA-RTC">Mr Han’s block-sorting code, branch main</a></li><li><a href="https://github.com/yijunthecoder/mujoco-robot/tree/Victor">Simulation, Victor’s branch</a></li><li><a href="https://github.com/yijunthecoder/mujoco-robot/tree/yj">Simulation, Yi Jun’s branch</a> and its <a href="https://github.com/yijunthecoder/mujoco-robot/blob/yj/HANDOVER.md">handover notes</a></li></ul>
+<h3>Team folder (OneDrive)</h3>
+<p>Ask the team for access. It holds what GitHub does not:</p>
+<ul><li><strong>Runbooks:</strong> daily operation, specifications, flashing and the ACT notes.</li><li><strong>Block pick-and-place:</strong> the October ACT checklist, record sheets and reference pictures.</li><li><strong>Code:</strong> the vendor’s ACT toolkit and the recording checker, <code>episode_tools.py</code>.</li><li><strong>Vendor guides:</strong> start with the unified Chinese quick-start guide. The English guide describes an older system.</li><li><strong>Robot model:</strong> URDF files and the 3D CAD model.</li></ul>
+</section>
+</main><script>function o(){const e=document.getElementById(location.hash.slice(1));if(e&&e.tagName==='DETAILS'){e.open=true;e.scrollIntoView()}}addEventListener('hashchange',o);o();document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>setTimeout(o,0)))
+document.querySelectorAll('.slider').forEach(w=>{const t=w.querySelector('.track');w.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>t.scrollBy({left:(i?1:-1)*(t.firstElementChild.offsetWidth+16),behavior:'smooth'}))});
+document.querySelectorAll('.videos video').forEach(v=>v.addEventListener('play',()=>document.querySelectorAll('video').forEach(x=>x!==v&&x.pause())));
+const bars=[...document.querySelectorAll('aside a')];function spy(){let c=bars[0];bars.forEach(a=>{if(document.getElementById(a.hash.slice(1)).getBoundingClientRect().top<innerHeight*.4)c=a});bars.forEach(a=>a.classList.toggle('on',a===c))}addEventListener('scroll',spy,{passive:true});spy();
+</script>
+<script>
+document.querySelectorAll('pre, code').forEach(e=>{if(e.tagName==='CODE'&&(e.parentElement.tagName==='PRE'||!e.textContent.trim().includes(' ')))return;
+const c=e.tagName==='PRE'?e.querySelector('code'):e,text=c.textContent,b=document.createElement('button');b.type='button';b.className='copy';b.textContent='Copy';
+b.onclick=()=>{const fail=()=>{const r=document.createRange();r.selectNodeContents(c);const g=getSelection();g.removeAllRanges();g.addRange(r);b.textContent='Press Ctrl+C'};
+try{navigator.clipboard.writeText(text).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)},fail)}catch(x){fail()}};
+e.tagName==='PRE'?e.append(b):e.after(b)});
+</script>
+</body></html>
